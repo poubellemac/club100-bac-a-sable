@@ -71,8 +71,8 @@
   }
   .action-btn.active-present { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
   .action-btn.active-absent  { background: var(--red-light);   border-color: var(--red);   color: var(--red-dark); }
-  .action-btn.active-paye    { background: var(--green-light); border-color: var(--green); color: var(--green-dark); } /* v1.5 : payé = vert clair */
-  .action-btn.active-impaye  { background: var(--orange-light);border-color: var(--orange);color: var(--orange-dark); }
+  .action-btn.active-paye    { background: #B0CBB8; border-color: var(--green); color: var(--green-dark); } /* v1.6 : vert clair foncé de 30 % */
+  .action-btn.active-impaye  { background: #DBBEA2; border-color: var(--orange); color: var(--orange-dark); } /* v1.6 : orange clair foncé de 30 % */
   .action-btn.btn-montant { width: auto; min-width: 64px; padding: 9px 8px; font-size: 13px; white-space: nowrap; }
   .badge-inclus { min-width: 64px; padding: 9px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; background: var(--gris); color: var(--or-light); border: 1px dashed var(--border); }
   .person-name { cursor: pointer; }
@@ -117,7 +117,7 @@
 <div id="appScreen">
   <div class="top-bar">
     <div>
-      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.5</span> <span class="sync-dot" id="syncDot"></span></div>
+      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.6</span> <span class="sync-dot" id="syncDot"></span></div>
     </div>
     <div class="top-bar-stats">
       <div class="stat-pill present" id="statPresent">0 présents</div>
@@ -173,7 +173,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ═══ pointage.html — BAC À SABLE — v1.5 (29/11/2026) ═══
+  // ═══ pointage.html — BAC À SABLE — v1.6 (29/11/2026) ═══
+  // v1.6 : vert et orange du bouton € foncés de 30 %.
   // v1.5 : bouton € vert clair = payé, orange clair = « Pas payé » choisi, neutre = pas encore traité.
   // v1.4 : bouton « Bouteille 20 € » dans le menu paiement, pour tous (y compris « Inclus »).
   // Base : version prod du 05/07/2026.
