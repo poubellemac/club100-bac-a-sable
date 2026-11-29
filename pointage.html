@@ -27,8 +27,8 @@
 
   /* APP */
   #appScreen { display: block; }
+  .entete-fixe { position: sticky; top: 0; z-index: 50; background: var(--noir); } /* v1.8 : barre + recherche + filtres toujours visibles */
   .top-bar {
-    position: sticky; top: 0; z-index: 50;
     background: var(--noir-soft); border-bottom: 1px solid var(--border);
     padding: 0.75rem 1rem;
     display: flex; align-items: center; justify-content: space-between;
@@ -115,9 +115,10 @@
 
 <!-- APP -->
 <div id="appScreen">
+ <div class="entete-fixe">
   <div class="top-bar">
     <div>
-      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.7</span> <span class="sync-dot" id="syncDot"></span></div>
+      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.8</span> <span class="sync-dot" id="syncDot"></span></div>
     </div>
     <div class="top-bar-stats">
       <div class="stat-pill present" id="statPresent">0 présents</div>
@@ -156,6 +157,8 @@
     <button class="filter-btn" data-filter="non_payes" onclick="setFilter('non_payes', this)">💰 Non payés</button>
   </div>
 
+ </div>
+
   <div class="list-container" id="listContainer"></div>
 </div>
 
@@ -173,7 +176,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ═══ pointage.html — BAC À SABLE — v1.7 (29/11/2026) ═══
+  // ═══ pointage.html — BAC À SABLE — v1.8 (29/11/2026) ═══
+  // v1.8 : zone de recherche et filtres toujours visibles (en-tête fixe).
   // v1.7 : Export Excel → menu Partager du téléphone (mail, WhatsApp…) + téléchargement.
   // v1.6 : vert et orange du bouton € foncés de 30 %.
   // v1.5 : bouton € vert clair = payé, orange clair = « Pas payé » choisi, neutre = pas encore traité.
