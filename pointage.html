@@ -117,7 +117,7 @@
 <div id="appScreen">
   <div class="top-bar">
     <div>
-      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.6</span> <span class="sync-dot" id="syncDot"></span></div>
+      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.7</span> <span class="sync-dot" id="syncDot"></span></div>
     </div>
     <div class="top-bar-stats">
       <div class="stat-pill present" id="statPresent">0 présents</div>
@@ -173,7 +173,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ═══ pointage.html — BAC À SABLE — v1.6 (29/11/2026) ═══
+  // ═══ pointage.html — BAC À SABLE — v1.7 (29/11/2026) ═══
+  // v1.7 : Export Excel → menu Partager du téléphone (mail, WhatsApp…) + téléchargement.
   // v1.6 : vert et orange du bouton € foncés de 30 %.
   // v1.5 : bouton € vert clair = payé, orange clair = « Pas payé » choisi, neutre = pas encore traité.
   // v1.4 : bouton « Bouteille 20 € » dans le menu paiement, pour tous (y compris « Inclus »).
@@ -395,7 +396,7 @@
   }
 
   // ─── EXPORT EXCEL (marche sans réseau) ───────────────────
-  function exportCSV() {
+  async function exportCSV() {
     if (!participants.length) { alert('Aucune donnée à exporter'); return; }
     const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
     const lignes = ['Nom;Tarif;Bouteille;Montant dû (€);Présence;Paiement;Commentaire inscription;Note admin'];
@@ -414,12 +415,23 @@
     lignes.push(q('TOTAL dû (hors absents)') + ';;;' + totalDu);
     lignes.push(q('TOTAL encaissé (hors Nature)') + ';;;' + totalEnc);
     // BOM UTF-8 + séparateur ";" pour Excel en français
-    const blob = new Blob(['﻿' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
+    const contenu = '\uFEFF' + lignes.join('\r\n');
     const d = new Date();
     const date = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+    const nomFichier = `pointage_club100_${date}.csv`;
+
+    // v1.7 : 1) menu « Partager » du téléphone (Gmail, WhatsApp…) avec le fichier joint
+    //        2) puis téléchargement, dans tous les cas (copie de secours sur le téléphone)
+    try {
+      const fichier = new File([contenu], nomFichier, { type: 'text/csv' });
+      if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+        await navigator.share({ files: [fichier], title: 'Pointage Club 100', text: 'Export du pointage Club 100 du ' + d.toLocaleDateString('fr-FR') });
+      }
+    } catch(e) { /* partage annulé ou impossible : on télécharge quand même */ }
+
+    const url = URL.createObjectURL(new Blob([contenu], { type: 'text/csv;charset=utf-8;' }));
     const a = document.createElement('a');
-    a.href = url; a.download = `pointage_club100_${date}.csv`;
+    a.href = url; a.download = nomFichier;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
