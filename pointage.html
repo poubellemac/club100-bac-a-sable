@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -35,10 +34,13 @@
     display: flex; align-items: center; justify-content: space-between;
   }
   .top-bar-title { font-family: 'Playfair Display', serif; color: var(--or); font-size: 1.1rem; }
-  .top-bar-stats { display: flex; gap: 8px; align-items: center; }
-  .stat-pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
-  .stat-pill.present { background: var(--green-light); color: var(--green-dark); }
-  .stat-pill.paye    { background: var(--blue-light); color: var(--blue-dark); }
+  .top-bar-stats { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .stat-pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .stat-pill.present   { background: var(--green-light); color: var(--green-dark); }
+  .stat-pill.absent    { background: var(--red-light);   color: var(--red-dark); }
+  .stat-pill.nonpointe { background: var(--gris);        color: var(--or-light); }
+  .stat-pill.somme     { background: var(--or);          color: var(--noir); }
+  .stat-pill.paye      { background: var(--blue-light);  color: var(--blue-dark); }
 
   .filters { display: flex; gap: 8px; padding: 0.75rem 1rem; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--noir); }
   .filter-btn { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--or-light); font-size: 13px; font-weight: 700; font-family: 'Lato', sans-serif; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
@@ -57,20 +59,31 @@
     transition: background 0.15s;
   }
   .person-card:active { background: rgba(201,168,76,0.05); }
-  .person-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
-  .person-name { font-size: 17px; font-weight: 700; color: var(--blanc); }
-  .person-comment { font-size: 12px; color: var(--or-light); opacity: 0.6; font-style: italic; margin-bottom: 0.6rem; }
-  .person-actions { display: flex; gap: 8px; }
+  .person-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .person-name { font-size: 16px; font-weight: 700; color: var(--blanc); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .person-comment { font-size: 12px; color: var(--or-light); opacity: 0.6; font-style: italic; margin-top: 0.4rem; }
+  .person-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .action-btn {
-    flex: 1; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border);
+    width: 42px; padding: 9px 0; border-radius: 10px; border: 1px solid var(--border);
     background: var(--noir-soft); color: var(--blanc);
-    font-size: 13px; font-weight: 700; font-family: 'Lato', sans-serif;
+    font-size: 15px; font-weight: 700; font-family: 'Lato', sans-serif;
     cursor: pointer; transition: all 0.15s; text-align: center;
   }
   .action-btn.active-present { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
   .action-btn.active-absent  { background: var(--red-light);   border-color: var(--red);   color: var(--red-dark); }
   .action-btn.active-paye    { background: var(--blue-light);  border-color: var(--blue);  color: var(--blue-dark); }
   .action-btn.active-impaye  { background: var(--orange-light);border-color: var(--orange);color: var(--orange-dark); }
+  .action-btn.btn-montant { width: auto; min-width: 64px; padding: 9px 8px; font-size: 13px; white-space: nowrap; }
+  .badge-inclus { min-width: 64px; padding: 9px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; background: var(--gris); color: var(--or-light); border: 1px dashed var(--border); }
+  .person-name { cursor: pointer; }
+  .person-info { font-size: 11px; color: var(--or-light); opacity: 0.55; margin-top: 2px; }
+  .person-note { font-size: 12px; color: var(--or); margin-top: 0.4rem; }
+  .opt-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .opt-row .pay-choice { margin-bottom: 0; padding: 10px 4px; font-size: 13px; }
+  .note-input { width: 100%; min-height: 70px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--noir-soft); color: var(--blanc); font-family: 'Lato', sans-serif; font-size: 14px; margin-bottom: 10px; outline: none; }
+  .add-opts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .add-opts button { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--or-light); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .add-opts button.sel { background: var(--or); color: var(--noir); border-color: var(--or); }
 
   .empty-state { text-align: center; padding: 3rem 1rem; color: var(--or-light); opacity: 0.4; font-style: italic; }
 
@@ -104,13 +117,14 @@
 <div id="appScreen">
   <div class="top-bar">
     <div>
-      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.2</span> <span class="sync-dot" id="syncDot"></span></div>
+      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.3</span> <span class="sync-dot" id="syncDot"></span></div>
     </div>
     <div class="top-bar-stats">
       <div class="stat-pill present" id="statPresent">0 présents</div>
-      <div class="stat-pill paye" id="statPaye">0 payés</div>
+      <div class="stat-pill absent" id="statAbsent">0 absents</div>
+      <div class="stat-pill nonpointe" id="statNonPointe">0 non pointés</div>
+      <div class="stat-pill somme" id="statSomme">0 €</div>
       <button onclick="showAddPanel()" style="background:var(--or);color:var(--noir);border:none;border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer;">➕</button>
-      <button onclick="exportMail()" style="background:transparent;color:var(--or);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer;">📧</button>
     </div>
   </div>
 
@@ -120,6 +134,12 @@
       <input type="text" id="addNomInput" placeholder="Nom et prénom" style="flex:1;padding:10px 14px;font-size:15px;font-family:'Lato',sans-serif;border:1px solid var(--border);border-radius:10px;background:var(--noir);color:var(--blanc);outline:none;" />
       <button onclick="addPersonne()" style="padding:10px 16px;background:var(--or);color:var(--noir);border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;">OK</button>
       <button onclick="hideAddPanel()" style="padding:10px 12px;background:transparent;color:var(--or-light);border:1px solid var(--border);border-radius:10px;font-size:14px;cursor:pointer;">✕</button>
+    </div>
+    <div class="add-opts" id="addTarifs">
+      <button data-v="invite" class="sel" onclick="choisirAddTarif('invite')">Invité</button>
+      <button data-v="30" onclick="choisirAddTarif('30')">Membre 30 €</button>
+      <button data-v="150" onclick="choisirAddTarif('150')">Membre 150 €</button>
+      <button id="addBoutBtn" onclick="toggleAddBouteille()">🍾 Bouteille : non</button>
     </div>
     <div id="addError" style="display:none;font-size:13px;color:#E57373;margin-top:6px;"></div>
   </div>
@@ -153,147 +173,156 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  // ═══ pointage.html — BAC À SABLE — v1.3 (29/11/2026) ═══
+  // Base : version prod du 05/07/2026.
+  // v1.3 : montant dû par personne (tarif membre 150 / 30 / invité + bouteille),
+  //        note admin sur un nom, ajout de personne possible hors ligne,
+  //        export Excel complet (tarif, bouteille, montant, note, totaux).
+  // Tout le pointage reste stocké sur le téléphone (localStorage) : marche sans réseau.
   const SUPABASE_URL = "https://hepwtaxbnxnpmancrrxe.supabase.co";
   const SUPABASE_KEY = "sb_publishable_0WjSlf9O9NTAmjeN9B-SEA_0o2Q5mD3";
-  const ADMIN_PWD   = "admin";
-  const POINTAGE_KEY = "club100_pointage";
-  const EJS_PUBLIC  = "x9cMeFn-4R6EbOHdS";
-  const EJS_SERVICE = "service_eh2k91k";
-  const EJS_TEMPLATE= "template_87zbs1w";
+  const POINTAGE_KEY = "club100_bas_pointage";  // préfixe "bas_" : prod et bac à sable partagent le même domaine       // { id: { present, paye, note, tarif, bouteille } }
+  const LOCAUX_KEY   = "club100_bas_ajouts_locaux";  // personnes ajoutées sans réseau
+  const CACHE_KEY    = "club100_bas_pointage_cache"; // dernière liste chargée (secours hors ligne)
 
   let sb = null;
-  let participants = [];
-  let pointage = {}; // { id: { present: bool|null, paye: bool|null } }
+  let participants = [];   // inscrits "Je viens" (Supabase) + ajouts locaux
+  let membres = [];
+  let pointage = {};
   let currentFilter = 'tous';
+  let prixEvent = 30;      // parametres.prix_num
+  let prixBouteille = 20;  // parametres.prix_bouteille
+  let addTarif = 'invite', addBouteille = false;
+
+  const TARIF_LABEL = { '150': 'Membre 150 €', '30': 'Membre 30 €', 'invite': 'Invité' };
 
   // ─── INIT ────────────────────────────────────────────────
   window.addEventListener('DOMContentLoaded', () => init());
   async function init() {
-    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    try { emailjs.init(EJS_PUBLIC); } catch(e) { console.warn('EmailJS non chargé:', e); }
+    try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) { sb = null; }
     loadPointageLocal();
+    chargerCache();
+    renderList(); updateStats();
     await loadData();
     setInterval(loadData, 30000);
   }
 
-  async function exportMail() {
-    if (!confirm('Envoyer le pointage par mail à poubellemac@free.fr ?')) return;
-    showToast('📧 Envoi en cours...');
-
-    const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    const nbPresent = participants.filter(p => pointage[p.id]?.present === true).length;
-    const nbPaye    = participants.filter(p => { const v = pointage[p.id]?.paye; return v && v !== 'Pas payé'; }).length;
-
-    let texte = `POINTAGE CLUB 100 — ${date}\n`;
-    texte += `${'='.repeat(40)}\n`;
-    texte += `Présents : ${nbPresent} / ${participants.length}\n`;
-    texte += `Payés    : ${nbPaye}\n`;
-    texte += `${'='.repeat(40)}\n\n`;
-
-    const tries = participants.slice().sort((a,b) => a.nom.localeCompare(b.nom));
-    tries.forEach(p => {
-      const pt = pointage[p.id] || {};
-      const present = pt.present === true ? '✅' : pt.present === false ? '❌' : '⏳';
-      const mode = (pt.paye && pt.paye !== 'Pas payé') ? pt.paye : '';
-      texte += `${present}  ${p.nom}${mode ? ' — ' + mode : ''}\n`;
-    });
-
-    try {
-      await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, { liste: texte });
-      showToast('✅ Mail envoyé !');
-    } catch(e) {
-      showToast('❌ Erreur envoi mail');
-      console.error(e);
-    }
-  }
-
-  // Export CSV (Nom, Présence, Mode de paiement) — s'ouvre dans Excel
-  function exportCSV() {
-    if (!participants.length) { showToast('Aucune donnée à exporter'); return; }
-    const tries = participants.slice().sort((a,b) => a.nom.localeCompare(b.nom));
-    const lignes = ['Nom,Présence,Mode de paiement'];
-    tries.forEach(p => {
-      const pt = pointage[p.id] || {};
-      const presence = pt.present === true ? 'Présent' : pt.present === false ? 'Absent' : 'Non pointé';
-      const mode = (pt.paye && pt.paye !== 'Pas payé') ? pt.paye : 'Pas payé';
-      // Échapper les guillemets et entourer chaque champ
-      const esc = s => '"' + String(s).replace(/"/g, '""') + '"';
-      lignes.push([esc(p.nom), esc(presence), esc(mode)].join(','));
-    });
-    // BOM UTF-8 pour que Excel lise correctement les accents
-    const csv = '\uFEFF' + lignes.join('\r\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const date = new Date().toISOString().split('T')[0].replace(/-/g, '');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `pointage_club100_${date}.csv`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('📊 Export CSV téléchargé');
-  }
-
+  // ─── STOCKAGE LOCAL ──────────────────────────────────────
   function loadPointageLocal() {
-    const saved = localStorage.getItem(POINTAGE_KEY);
-    if (saved) { try { pointage = JSON.parse(saved); } catch(e) {} }
+    try { pointage = JSON.parse(localStorage.getItem(POINTAGE_KEY) || '{}') || {}; } catch(e) { pointage = {}; }
   }
   function savePointageLocal() {
-    localStorage.setItem(POINTAGE_KEY, JSON.stringify(pointage));
+    try { localStorage.setItem(POINTAGE_KEY, JSON.stringify(pointage)); } catch(e) {}
+  }
+  function getLocaux() {
+    try { return JSON.parse(localStorage.getItem(LOCAUX_KEY) || '[]') || []; } catch(e) { return []; }
+  }
+  function setLocaux(l) {
+    try { localStorage.setItem(LOCAUX_KEY, JSON.stringify(l)); } catch(e) {}
+  }
+  function chargerCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (!c) return;
+      membres = c.membres || [];
+      if (c.prixEvent != null) prixEvent = c.prixEvent;
+      if (c.prixBouteille != null) prixBouteille = c.prixBouteille;
+      participants = (c.inscrits || []).concat(getLocaux());
+    } catch(e) {}
   }
 
+  // ─── CHARGEMENT (si réseau) ──────────────────────────────
   async function loadData() {
+    if (!sb) return;
     setSyncing(true);
-    const { data, error } = await sb.from('inscriptions').select('*').order('nom', { ascending: true });
+    try {
+      const { data: param } = await sb.from('parametres').select('prix_num, prix_bouteille').eq('id', 1).single();
+      if (param && param.prix_num != null) prixEvent = Number(param.prix_num) || 0;
+      if (param && param.prix_bouteille != null) prixBouteille = Number(param.prix_bouteille) || 0;
+      const { data: mbr } = await sb.from('membres').select('nom, prenom, type_cotisation, statut, role');
+      if (mbr) membres = mbr.filter(m => m.role !== 'admin');
+      const { data, error } = await sb.from('inscriptions').select('*').order('nom', { ascending: true });
+      if (error || !data) { setSyncing(false); return; }   // pas de réseau : on garde ce qu'on a
+      const inscrits = data.filter(p => p.presence === true);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ inscrits, membres, prixEvent, prixBouteille })); } catch(e) {}
+      participants = inscrits.concat(getLocaux());
+    } catch(e) { /* hors ligne */ }
     setSyncing(false);
-    if (error) { showToast('❌ Erreur de connexion'); return; }
-    // Ne garder que les inscrits "Je viens"
-    participants = (data || []).filter(p => p.presence === true);
     renderList();
     updateStats();
   }
 
-  // ─── POINTAGE ────────────────────────────────────────────
-  function togglePresent(id) {
-    if (!pointage[id]) pointage[id] = {};
-    const cur = pointage[id].present;
-    pointage[id].present = cur === true ? null : true;
-    savePointageLocal(); renderList(); updateStats();
-    showToast(pointage[id].present === true ? '✅ Présent' : '↩ Annulé');
+  // ─── CALCUL DU MONTANT ───────────────────────────────────
+  function normaliserNom(s) {
+    return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  // Tarif auto : retrouvé dans la table membres par le nom (même règle que inscriptions_event.html)
+  function tarifAuto(p) {
+    const cible = normaliserNom(p.nom);
+    const m = membres.find(m => normaliserNom((m.prenom||'') + ' ' + (m.nom||'')) === cible
+                             || normaliserNom((m.nom||'') + ' ' + (m.prenom||'')) === cible);
+    if (!m) return 'invite';
+    return (String(m.type_cotisation) === '150' && m.statut === 'actif') ? '150' : '30';
+  }
+  function infosPersonne(p) {
+    const pt = pointage[p.id] || {};
+    const tarif = pt.tarif || p.tarif || tarifAuto(p);
+    const bouteille = (pt.bouteille !== undefined && pt.bouteille !== null) ? pt.bouteille : !!p.bouteille;
+    const montant = (tarif === '150' ? 0 : prixEvent) + (bouteille ? prixBouteille : 0);
+    return { tarif, bouteille, montant, auto: !pt.tarif && !p.tarif };
+  }
+  function estPaye(id) { const v = pointage[id]?.paye; return !!v && v !== 'Pas payé'; }
 
-  function toggleAbsent(id) {
-    if (!pointage[id]) pointage[id] = {};
-    const cur = pointage[id].present;
-    pointage[id].present = cur === false ? null : false;
-    savePointageLocal(); renderList(); updateStats();
-    showToast(pointage[id].present === false ? '❌ Absent noté' : '↩ Annulé');
-  }
+  // ─── POINTAGE ────────────────────────────────────────────
+  function pt(id) { if (!pointage[id]) pointage[id] = {}; return pointage[id]; }
+  function sauver() { savePointageLocal(); renderList(); updateStats(); }
+
+  function togglePresent(id) { const o = pt(id); o.present = o.present === true ? null : true; sauver(); }
+  function toggleAbsent(id)  { const o = pt(id); o.present = o.present === false ? null : false; sauver(); }
+
+  function trouver(id) { return participants.find(p => String(p.id) === String(id)); }
 
   function ouvrirMenuPaiement(id) {
+    const p = trouver(id); if (!p) return;
+    const inf = infosPersonne(p);
     const modes = ['Pas payé', 'Espèces', 'Virement', 'Chèque', 'Nature'];
-    const actuel = (pointage[id] && pointage[id].paye) ? pointage[id].paye : 'Pas payé';
-    const overlay = document.getElementById('payMenuOverlay');
+    const actuel = pointage[id]?.paye || 'Pas payé';
     const box = document.getElementById('payMenuBox');
-    box.innerHTML = '<div style="font-weight:700;color:var(--or);margin-bottom:12px;text-align:center;">Mode de paiement</div>' +
-      modes.map(m => {
-        const sel = (m === actuel);
-        return `<button class="pay-choice ${sel ? 'pay-choice-sel' : ''}" onclick="choisirPaiement(${id}, '${m}')">${m === 'Pas payé' ? '💸' : '💰'} ${m}</button>`;
-      }).join('') +
+    box.innerHTML = '<div style="font-weight:700;color:var(--or);margin-bottom:4px;text-align:center;">' + esc(p.nom) + '</div>' +
+      '<div style="text-align:center;margin-bottom:12px;color:var(--or-light);font-size:14px;">À payer : <b>' + inf.montant + ' €</b></div>' +
+      modes.map(m => `<button class="pay-choice ${m === actuel ? 'pay-choice-sel' : ''}" onclick="choisirPaiement('${id}', '${m}')">${m === 'Pas payé' ? '💸' : '💶'} ${m}</button>`).join('') +
       '<button class="pay-choice" style="margin-top:8px;opacity:0.6;" onclick="fermerMenuPaiement()">Annuler</button>';
-    overlay.style.display = 'flex';
+    document.getElementById('payMenuOverlay').style.display = 'flex';
   }
-
   function choisirPaiement(id, mode) {
-    if (!pointage[id]) pointage[id] = {};
-    pointage[id].paye = (mode === 'Pas payé') ? '' : mode;
-    savePointageLocal(); renderList(); updateStats();
-    fermerMenuPaiement();
-    showToast(pointage[id].paye ? ('💰 ' + mode) : '↩ Paiement annulé');
+    pt(id).paye = (mode === 'Pas payé') ? '' : mode;
+    fermerMenuPaiement(); sauver();
   }
+  function fermerMenuPaiement() { document.getElementById('payMenuOverlay').style.display = 'none'; }
 
-  function fermerMenuPaiement() {
-    document.getElementById('payMenuOverlay').style.display = 'none';
+  // Fiche d'une personne (clic sur le nom) : tarif, bouteille, note
+  function ouvrirFiche(id) {
+    const p = trouver(id); if (!p) return;
+    const inf = infosPersonne(p);
+    const note = pointage[id]?.note || '';
+    const btnT = v => `<button class="pay-choice ${inf.tarif === v ? 'pay-choice-sel' : ''}" onclick="setTarif('${id}','${v}')">${TARIF_LABEL[v]}</button>`;
+    const box = document.getElementById('payMenuBox');
+    box.innerHTML = '<div style="font-weight:700;color:var(--or);margin-bottom:12px;text-align:center;">' + esc(p.nom) + '</div>' +
+      '<div style="font-size:12px;color:var(--or-light);opacity:0.7;margin-bottom:6px;">Tarif' + (inf.auto ? ' (trouvé automatiquement)' : '') + '</div>' +
+      '<div class="opt-row">' + btnT('150') + btnT('30') + btnT('invite') + '</div>' +
+      '<div class="opt-row"><button class="pay-choice ' + (inf.bouteille ? 'pay-choice-sel' : '') + `" onclick="setBouteille('${id}', ${!inf.bouteille})">🍾 Bouteille : ` + (inf.bouteille ? 'oui' : 'non') + '</button></div>' +
+      '<div style="text-align:center;margin-bottom:10px;color:var(--or-light);">À payer : <b>' + inf.montant + ' €</b></div>' +
+      '<div style="font-size:12px;color:var(--or-light);opacity:0.7;margin-bottom:6px;">📝 Note</div>' +
+      '<textarea class="note-input" id="noteInput" placeholder="Ex : paiera la semaine prochaine…">' + esc(note) + '</textarea>' +
+      `<button class="pay-choice pay-choice-sel" onclick="enregistrerNote('${id}')">Enregistrer</button>` +
+      '<button class="pay-choice" style="opacity:0.6;" onclick="fermerMenuPaiement()">Fermer</button>';
+    document.getElementById('payMenuOverlay').style.display = 'flex';
   }
+  function setTarif(id, v)    { pt(id).tarif = v; savePointageLocal(); garderNote(id); ouvrirFiche(id); renderList(); updateStats(); }
+  function setBouteille(id, v){ pt(id).bouteille = v; savePointageLocal(); garderNote(id); ouvrirFiche(id); renderList(); updateStats(); }
+  function garderNote(id) { const el = document.getElementById('noteInput'); if (el) pt(id).note = el.value.trim(); savePointageLocal(); }
+  function enregistrerNote(id) { garderNote(id); fermerMenuPaiement(); sauver(); }
 
   // ─── FILTRE ──────────────────────────────────────────────
   function setFilter(f, el) {
@@ -303,86 +332,116 @@
     renderList();
   }
 
-  // ─── RENDER ──────────────────────────────────────────────
+  // ─── AFFICHAGE ───────────────────────────────────────────
   function renderList() {
     const search = document.getElementById('searchInput').value.toLowerCase().trim();
     let list = [...participants];
-
     if (search) list = list.filter(p => p.nom.toLowerCase().includes(search));
-
     if (currentFilter === 'presents')    list = list.filter(p => pointage[p.id]?.present === true);
     if (currentFilter === 'absents')     list = list.filter(p => pointage[p.id]?.present === false);
     if (currentFilter === 'non_pointes') list = list.filter(p => pointage[p.id]?.present == null);
-    if (currentFilter === 'non_payes')   list = list.filter(p => { const v = pointage[p.id]?.paye; return !v || v === 'Pas payé'; });
+    if (currentFilter === 'non_payes')   list = list.filter(p => infosPersonne(p).montant > 0 && !estPaye(p.id));
 
     const container = document.getElementById('listContainer');
-    if (list.length === 0) {
-      container.innerHTML = '<div class="empty-state">Aucune personne dans cette catégorie.</div>';
-      return;
-    }
+    if (list.length === 0) { container.innerHTML = '<div class="empty-state">Aucune personne dans cette catégorie.</div>'; return; }
 
     container.innerHTML = list.map(p => {
-      const pt = pointage[p.id] || {};
-      const isPresent = pt.present === true;
-      const isAbsent  = pt.present === false;
-      const isPaye    = !!pt.paye;
+      const o = pointage[p.id] || {};
+      const inf = infosPersonne(p);
+      const paye = estPaye(p.id);
       const comment = p.commentaire ? '<div class="person-comment">💬 ' + esc(p.commentaire) + '</div>' : '';
-
-      let statusBadge = '';
-      if (isPresent) statusBadge = '<span style="font-size:11px;color:var(--green);font-weight:700;">✅ Présent</span>';
-      else if (isAbsent) statusBadge = '<span style="font-size:11px;color:var(--red);font-weight:700;">❌ Absent</span>';
-      else statusBadge = '<span style="font-size:11px;color:var(--or-light);opacity:0.4;">⏳ Non pointé</span>';
-
-      const modePaye = pt.paye || '';            // '' = pas payé, sinon 'Espèces'/'Virement'/'Chèque'/'Nature'
-      const estPaye  = modePaye && modePaye !== 'Pas payé';
-      const labelPaye = estPaye ? ('💰 ' + modePaye) : '💸 Pas payé';
-      const corbeille = p.manuel ? `<button onclick="deletePersonne(${p.id}, '${esc(p.nom)}')" style="background:transparent;border:none;cursor:pointer;font-size:16px;opacity:0.4;padding:2px 4px;" title="Supprimer">🗑️</button>` : '';
-
+      const note = o.note ? '<div class="person-note">📝 ' + esc(o.note) + '</div>' : '';
+      const info = TARIF_LABEL[inf.tarif] + (inf.bouteille ? ' · 🍾' : '') + (p.local ? ' · 📴 ajouté hors ligne' : '');
+      const btnPaye = inf.montant === 0
+        ? '<div class="badge-inclus" title="Repas inclus dans la cotisation">Inclus</div>'
+        : `<button class="action-btn btn-montant ${paye ? 'active-paye' : 'active-impaye'}" onclick="ouvrirMenuPaiement('${p.id}')" title="${paye ? esc(o.paye) : 'Pas payé'}">💶 ${inf.montant} €</button>`;
+      const corbeille = (p.manuel || p.local) ? `<button onclick="deletePersonne('${p.id}')" style="background:transparent;border:none;cursor:pointer;font-size:16px;opacity:0.4;padding:2px 4px;" title="Supprimer">🗑️</button>` : '';
       return `<div class="person-card">
-        <div class="person-top">
-          <div class="person-name">${esc(p.nom)}</div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            ${statusBadge}
+        <div class="person-line">
+          <div style="flex:1;min-width:0;" onclick="ouvrirFiche('${p.id}')">
+            <div class="person-name">${esc(p.nom)}</div>
+            <div class="person-info">${info}</div>
+          </div>
+          <div class="person-actions">
+            <button class="action-btn ${o.present === true ? 'active-present' : ''}" onclick="togglePresent('${p.id}')" title="Présent">✅</button>
+            <button class="action-btn ${o.present === false ? 'active-absent' : ''}" onclick="toggleAbsent('${p.id}')" title="Absent">❌</button>
+            ${btnPaye}
             ${corbeille}
           </div>
         </div>
-        ${comment}
-        <div class="person-actions">
-          <button class="action-btn ${isPresent ? 'active-present' : ''}" onclick="togglePresent(${p.id})">✅ Présent</button>
-          <button class="action-btn ${isAbsent  ? 'active-absent'  : ''}" onclick="toggleAbsent(${p.id})">❌ Absent</button>
-          <button class="action-btn ${estPaye ? 'active-paye' : 'active-impaye'}" onclick="ouvrirMenuPaiement(${p.id})">${labelPaye}</button>
-        </div>
+        ${comment}${note}
       </div>`;
     }).join('');
   }
 
   function updateStats() {
-    const inscrits = participants;
-    const nbPresent = inscrits.filter(p => pointage[p.id]?.present === true).length;
-    const nbPaye    = inscrits.filter(p => { const v = pointage[p.id]?.paye; return v && v !== 'Pas payé'; }).length;
-    document.getElementById('statPresent').textContent = nbPresent + ' présent' + (nbPresent > 1 ? 's' : '');
-    document.getElementById('statPaye').textContent    = nbPaye    + ' payé' + (nbPaye > 1 ? 's' : '');
+    const l = participants;
+    const nbPresent   = l.filter(p => pointage[p.id]?.present === true).length;
+    const nbAbsent    = l.filter(p => pointage[p.id]?.present === false).length;
+    const nbNonPointe = l.filter(p => pointage[p.id]?.present == null).length;
+    // Somme encaissée : paiements réels (pas "Nature"), au montant dû de chaque personne
+    const somme = l.filter(p => estPaye(p.id) && pointage[p.id].paye !== 'Nature')
+                   .reduce((s, p) => s + infosPersonne(p).montant, 0);
+    document.getElementById('statPresent').textContent   = nbPresent   + ' présent'   + (nbPresent > 1 ? 's' : '');
+    document.getElementById('statAbsent').textContent    = nbAbsent    + ' absent'    + (nbAbsent > 1 ? 's' : '');
+    document.getElementById('statNonPointe').textContent = nbNonPointe + ' non pointé' + (nbNonPointe > 1 ? 's' : '');
+    document.getElementById('statSomme').textContent     = somme.toLocaleString('fr-FR') + ' €';
+  }
+
+  // ─── EXPORT EXCEL (marche sans réseau) ───────────────────
+  function exportCSV() {
+    if (!participants.length) { alert('Aucune donnée à exporter'); return; }
+    const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+    const lignes = ['Nom;Tarif;Bouteille;Montant dû (€);Présence;Paiement;Commentaire inscription;Note admin'];
+    let totalDu = 0, totalEnc = 0;
+    participants.slice().sort((a,b) => a.nom.localeCompare(b.nom)).forEach(p => {
+      const o = pointage[p.id] || {};
+      const inf = infosPersonne(p);
+      const presence = o.present === true ? 'Présent' : o.present === false ? 'Absent' : 'Non pointé';
+      const paiement = inf.montant === 0 ? 'Inclus' : (estPaye(p.id) ? o.paye : 'Pas payé');
+      if (o.present !== false) totalDu += inf.montant;
+      if (estPaye(p.id) && o.paye !== 'Nature') totalEnc += inf.montant;
+      lignes.push([q(p.nom + (p.local ? ' (ajouté hors ligne)' : '')), q(TARIF_LABEL[inf.tarif]), q(inf.bouteille ? 'Oui' : 'Non'),
+                   inf.montant, q(presence), q(paiement), q(p.commentaire), q(o.note)].join(';'));
+    });
+    lignes.push('');
+    lignes.push(q('TOTAL dû (hors absents)') + ';;;' + totalDu);
+    lignes.push(q('TOTAL encaissé (hors Nature)') + ';;;' + totalEnc);
+    // BOM UTF-8 + séparateur ";" pour Excel en français
+    const blob = new Blob(['﻿' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const date = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+    const a = document.createElement('a');
+    a.href = url; a.download = `pointage_club100_${date}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function setSyncing(val) {
     const dot = document.getElementById('syncDot');
     if (val) dot.classList.add('syncing'); else dot.classList.remove('syncing');
   }
+  function showToast(msg) { /* popups désactivés à la demande */ }
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2000);
-  }
-
+  // ─── AJOUT D'UNE PERSONNE ────────────────────────────────
   function showAddPanel() {
     document.getElementById('addPanel').style.display = 'block';
-    document.getElementById('addNomInput').focus();
     document.getElementById('addError').style.display = 'none';
     document.getElementById('addNomInput').value = '';
+    choisirAddTarif('invite'); addBouteille = true; toggleAddBouteille();
+    document.getElementById('addNomInput').focus();
   }
-  function hideAddPanel() {
-    document.getElementById('addPanel').style.display = 'none';
+  function hideAddPanel() { document.getElementById('addPanel').style.display = 'none'; }
+  function choisirAddTarif(v) {
+    addTarif = v;
+    document.querySelectorAll('#addTarifs button[data-v]').forEach(b => b.classList.toggle('sel', b.dataset.v === v));
+  }
+  function toggleAddBouteille() {
+    addBouteille = !addBouteille;
+    const b = document.getElementById('addBoutBtn');
+    b.textContent = '🍾 Bouteille : ' + (addBouteille ? 'oui' : 'non');
+    b.classList.toggle('sel', addBouteille);
   }
 
   async function addPersonne() {
@@ -390,27 +449,52 @@
     const errEl = document.getElementById('addError');
     errEl.style.display = 'none';
     if (!nom) { errEl.textContent = 'Merci de saisir un nom.'; errEl.style.display = 'block'; return; }
-    const doublon = participants.find(p => p.nom.toLowerCase() === nom.toLowerCase());
-    if (doublon) { errEl.textContent = '"' + nom + '" est déjà dans la liste.'; errEl.style.display = 'block'; return; }
-    const { error } = await sb.from('inscriptions').insert([{ nom, presence: true, manuel: true, created_at: new Date().toISOString() }]);
-    if (error) { errEl.textContent = 'Erreur : ' + error.message; errEl.style.display = 'block'; return; }
+    if (participants.find(p => p.nom.toLowerCase() === nom.toLowerCase())) {
+      errEl.textContent = '"' + nom + '" est déjà dans la liste.'; errEl.style.display = 'block'; return;
+    }
+    // 1) Avec réseau : enregistré dans Supabase (comme avant)
+    let id = null;
+    if (sb && navigator.onLine !== false) {
+      try {
+        const { data, error } = await sb.from('inscriptions')
+          .insert([{ nom, presence: true, manuel: true, bouteille: addBouteille, created_at: new Date().toISOString() }])
+          .select('id').single();
+        if (!error && data) id = data.id;
+      } catch(e) {}
+    }
+    // 2) Sans réseau : gardé sur le téléphone
+    if (id === null) {
+      id = 'L' + Date.now();
+      const locaux = getLocaux();
+      locaux.push({ id, nom, presence: true, local: true, bouteille: addBouteille, tarif: addTarif, created_at: new Date().toISOString() });
+      setLocaux(locaux);
+      participants.push(locaux[locaux.length - 1]);
+    }
+    pt(id).tarif = addTarif;
+    pt(id).bouteille = addBouteille;
+    pt(id).present = true;
+    savePointageLocal();
     hideAddPanel();
-    await loadData();
-    showToast('✅ ' + nom + ' ajouté !');
+    if (String(id).startsWith('L')) { renderList(); updateStats(); } else { await loadData(); }
   }
 
-  async function deletePersonne(id, nom) {
-    if (!confirm('Supprimer "' + nom + '" de la liste ?')) return;
-    const { error } = await sb.from('inscriptions').delete().eq('id', id);
-    if (error) { showToast('❌ Erreur suppression'); return; }
+  async function deletePersonne(id) {
+    const p = trouver(id); if (!p) return;
+    if (!confirm('Supprimer "' + p.nom + '" de la liste ?')) return;
+    if (p.local) {
+      setLocaux(getLocaux().filter(x => x.id !== id));
+      participants = participants.filter(x => String(x.id) !== String(id));
+    } else {
+      const { error } = await sb.from('inscriptions').delete().eq('id', p.id);
+      if (error) { alert('Suppression impossible (pas de réseau ?)'); return; }
+    }
     delete pointage[id];
     savePointageLocal();
-    await loadData();
-    showToast('🗑️ ' + nom + ' supprimé');
+    if (p.local) { renderList(); updateStats(); } else { await loadData(); }
   }
 
   function esc(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 </script>
 </body>
