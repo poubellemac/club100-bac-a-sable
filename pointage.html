@@ -117,7 +117,7 @@
 <div id="appScreen">
   <div class="top-bar">
     <div>
-      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.3</span> <span class="sync-dot" id="syncDot"></span></div>
+      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.4</span> <span class="sync-dot" id="syncDot"></span></div>
     </div>
     <div class="top-bar-stats">
       <div class="stat-pill present" id="statPresent">0 présents</div>
@@ -173,7 +173,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ═══ pointage.html — BAC À SABLE — v1.3 (29/11/2026) ═══
+  // ═══ pointage.html — BAC À SABLE — v1.4 (29/11/2026) ═══
+  // v1.4 : bouton « Bouteille 20 € » dans le menu paiement, pour tous (y compris « Inclus »).
   // Base : version prod du 05/07/2026.
   // v1.3 : montant dû par personne (tarif membre 150 / 30 / invité + bouteille),
   //        note admin sur un nom, ajout de personne possible hors ligne,
@@ -291,6 +292,7 @@
     const box = document.getElementById('payMenuBox');
     box.innerHTML = '<div style="font-weight:700;color:var(--or);margin-bottom:4px;text-align:center;">' + esc(p.nom) + '</div>' +
       '<div style="text-align:center;margin-bottom:12px;color:var(--or-light);font-size:14px;">À payer : <b>' + inf.montant + ' €</b></div>' +
+      `<button class="pay-choice ${inf.bouteille ? 'pay-choice-sel' : ''}" style="margin-bottom:14px;" onclick="setBouteillePaiement('${id}', ${!inf.bouteille})">🍾 Bouteille ${prixBouteille} € : ${inf.bouteille ? 'oui' : 'non'}</button>` +
       modes.map(m => `<button class="pay-choice ${m === actuel ? 'pay-choice-sel' : ''}" onclick="choisirPaiement('${id}', '${m}')">${m === 'Pas payé' ? '💸' : '💶'} ${m}</button>`).join('') +
       '<button class="pay-choice" style="margin-top:8px;opacity:0.6;" onclick="fermerMenuPaiement()">Annuler</button>';
     document.getElementById('payMenuOverlay').style.display = 'flex';
@@ -299,6 +301,8 @@
     pt(id).paye = (mode === 'Pas payé') ? '' : mode;
     fermerMenuPaiement(); sauver();
   }
+  // Bouton bouteille dans le menu paiement (v1.4) : ajoute/retire la bouteille et recalcule le montant
+  function setBouteillePaiement(id, v) { pt(id).bouteille = v; savePointageLocal(); renderList(); updateStats(); ouvrirMenuPaiement(id); }
   function fermerMenuPaiement() { document.getElementById('payMenuOverlay').style.display = 'none'; }
 
   // Fiche d'une personne (clic sur le nom) : tarif, bouteille, note
@@ -353,7 +357,7 @@
       const note = o.note ? '<div class="person-note">📝 ' + esc(o.note) + '</div>' : '';
       const info = TARIF_LABEL[inf.tarif] + (inf.bouteille ? ' · 🍾' : '') + (p.local ? ' · 📴 ajouté hors ligne' : '');
       const btnPaye = inf.montant === 0
-        ? '<div class="badge-inclus" title="Repas inclus dans la cotisation">Inclus</div>'
+        ? `<button class="badge-inclus" style="cursor:pointer;" onclick="ouvrirMenuPaiement('${p.id}')" title="Repas inclus dans la cotisation">Inclus</button>`
         : `<button class="action-btn btn-montant ${paye ? 'active-paye' : 'active-impaye'}" onclick="ouvrirMenuPaiement('${p.id}')" title="${paye ? esc(o.paye) : 'Pas payé'}">💶 ${inf.montant} €</button>`;
       const corbeille = (p.manuel || p.local) ? `<button onclick="deletePersonne('${p.id}')" style="background:transparent;border:none;cursor:pointer;font-size:16px;opacity:0.4;padding:2px 4px;" title="Supprimer">🗑️</button>` : '';
       return `<div class="person-card">
