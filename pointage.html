@@ -71,7 +71,7 @@
   }
   .action-btn.active-present { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
   .action-btn.active-absent  { background: var(--red-light);   border-color: var(--red);   color: var(--red-dark); }
-  .action-btn.active-paye    { background: var(--blue-light);  border-color: var(--blue);  color: var(--blue-dark); }
+  .action-btn.active-paye    { background: var(--green-light); border-color: var(--green); color: var(--green-dark); } /* v1.5 : payé = vert clair */
   .action-btn.active-impaye  { background: var(--orange-light);border-color: var(--orange);color: var(--orange-dark); }
   .action-btn.btn-montant { width: auto; min-width: 64px; padding: 9px 8px; font-size: 13px; white-space: nowrap; }
   .badge-inclus { min-width: 64px; padding: 9px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; background: var(--gris); color: var(--or-light); border: 1px dashed var(--border); }
@@ -117,7 +117,7 @@
 <div id="appScreen">
   <div class="top-bar">
     <div>
-      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.4</span> <span class="sync-dot" id="syncDot"></span></div>
+      <div class="top-bar-title">📋 Pointage <span style="background:var(--or);color:var(--noir);padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700;">v1.5</span> <span class="sync-dot" id="syncDot"></span></div>
     </div>
     <div class="top-bar-stats">
       <div class="stat-pill present" id="statPresent">0 présents</div>
@@ -173,7 +173,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ═══ pointage.html — BAC À SABLE — v1.4 (29/11/2026) ═══
+  // ═══ pointage.html — BAC À SABLE — v1.5 (29/11/2026) ═══
+  // v1.5 : bouton € vert clair = payé, orange clair = « Pas payé » choisi, neutre = pas encore traité.
   // v1.4 : bouton « Bouteille 20 € » dans le menu paiement, pour tous (y compris « Inclus »).
   // Base : version prod du 05/07/2026.
   // v1.3 : montant dû par personne (tarif membre 150 / 30 / invité + bouteille),
@@ -358,7 +359,7 @@
       const info = TARIF_LABEL[inf.tarif] + (inf.bouteille ? ' · 🍾' : '') + (p.local ? ' · 📴 ajouté hors ligne' : '');
       const btnPaye = inf.montant === 0
         ? `<button class="badge-inclus" style="cursor:pointer;" onclick="ouvrirMenuPaiement('${p.id}')" title="Repas inclus dans la cotisation">Inclus</button>`
-        : `<button class="action-btn btn-montant ${paye ? 'active-paye' : 'active-impaye'}" onclick="ouvrirMenuPaiement('${p.id}')" title="${paye ? esc(o.paye) : 'Pas payé'}">💶 ${inf.montant} €</button>`;
+        : `<button class="action-btn btn-montant ${paye ? 'active-paye' : (o.paye === '' ? 'active-impaye' : '')}" onclick="ouvrirMenuPaiement('${p.id}')" title="${paye ? esc(o.paye) : 'Pas payé'}">💶 ${inf.montant} €</button>`;
       const corbeille = (p.manuel || p.local) ? `<button onclick="deletePersonne('${p.id}')" style="background:transparent;border:none;cursor:pointer;font-size:16px;opacity:0.4;padding:2px 4px;" title="Supprimer">🗑️</button>` : '';
       return `<div class="person-card">
         <div class="person-line">
